@@ -1,0 +1,76 @@
+# ============================================
+# CURL Commands to Test the Blogging API
+# ============================================
+
+# Step 1: Register a new user
+curl -X POST http://localhost:3000/api/v1/users/register \
+  -H "Content-Type: application/json" \
+  -d "{\"username\":\"testuser\",\"email\":\"test@example.com\",\"password\":\"test123\",\"fullName\":\"Test User\"}"
+
+# Save the token from the response above, then use it in the next commands
+# Example token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+# Step 2: Get user profile (replace YOUR_TOKEN with the token from step 1)
+curl -X GET http://localhost:3000/api/v1/users/profile \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+# Step 3: Create a post (replace YOUR_TOKEN with the token from step 1)
+curl -X POST http://localhost:3000/api/v1/posts \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "{\"title\":\"My First Post\",\"content\":\"This is my first blog post!\",\"tags\":[\"test\",\"blog\"],\"status\":\"published\"}"
+
+# Step 4: Get all posts (public, no auth needed)
+curl -X GET "http://localhost:3000/api/v1/posts?page=1&limit=10"
+
+# Step 5: Get a specific post (replace POST_ID with the post ID from step 3)
+curl -X GET http://localhost:3000/api/v1/posts/POST_ID
+
+# ============================================
+# PowerShell Version (for Windows)
+# ============================================
+
+# Step 1: Register
+$registerBody = @{
+    username = "testuser"
+    email = "test@example.com"
+    password = "test123"
+    fullName = "Test User"
+} | ConvertTo-Json
+
+$registerResponse = Invoke-WebRequest -Uri "http://localhost:3000/api/v1/users/register" `
+    -Method POST `
+    -Headers @{"Content-Type"="application/json"} `
+    -Body $registerBody
+
+$registerData = $registerResponse.Content | ConvertFrom-Json
+$token = $registerData.token
+Write-Host "Token: $token"
+
+# Step 2: Get Profile
+$profileResponse = Invoke-WebRequest -Uri "http://localhost:3000/api/v1/users/profile" `
+    -Method GET `
+    -Headers @{"Authorization"="Bearer $token"}
+
+Write-Host $profileResponse.Content
+
+# Step 3: Create Post
+$postBody = @{
+    title = "My First Post"
+    content = "This is my first blog post!"
+    tags = @("test", "blog")
+    status = "published"
+} | ConvertTo-Json
+
+$postResponse = Invoke-WebRequest -Uri "http://localhost:3000/api/v1/posts" `
+    -Method POST `
+    -Headers @{"Authorization"="Bearer $token"; "Content-Type"="application/json"} `
+    -Body $postBody
+
+$postData = $postResponse.Content | ConvertFrom-Json
+Write-Host "Post created: $($postData.post._id)"
+
+# Step 4: Get All Posts
+$allPosts = Invoke-WebRequest -Uri "http://localhost:3000/api/v1/posts?page=1&limit=10" -Method GET
+Write-Host $allPosts.Content
+
